@@ -1,4 +1,5 @@
-import { filterChangedPackages } from './filter-changed-packages'
+import { describe, it, expect } from 'vitest'
+import { filterChangedPackages } from './filter-changed-packages.js'
 
 describe('filterChangedPackages', () => {
   it('should filter only the right package', async () => {

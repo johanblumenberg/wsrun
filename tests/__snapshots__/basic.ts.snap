@@ -1,17 +1,17 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`basic should keep its stdout and stderr stable 1`] = `
+exports[`basic > should keep its stdout and stderr stable 1`] = `
 "@x/p1
- | $ sleep $1; echo @x/p1 $1 >> '/tmp/wsrun-test-1/echo.out' 0 Hello
+ | $ echo p1 stdout; echo p1 stderr >&2
+ | p1 stdout
 @x/p2
- | $ sleep $1; echo @x/p2 $1 >> '/tmp/wsrun-test-1/echo.out' 0 Hello
+ | $ echo p2 stdout; echo p2 stderr >&2
+ | p2 stdout
 "
 `;
 
-exports[`basic should keep its stdout and stderr stable 2`] = `
-" | sleep: missing operand
- | Try 'sleep --help' for more information.
- | sleep: missing operand
- | Try 'sleep --help' for more information.
+exports[`basic > should keep its stdout and stderr stable 2`] = `
+" | p1 stderr
+ | p2 stderr
 "
 `;

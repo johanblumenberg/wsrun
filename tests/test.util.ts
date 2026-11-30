@@ -10,15 +10,14 @@
 // * command (wsrun etc etc)
 // * env var
 
-import * as fs from 'mz/fs'
+import * as fs from 'fs/promises'
+import { existsSync, readFileSync } from 'fs'
 import { rimraf } from 'rimraf'
 import * as cp from 'child_process'
-import * as mkdirp from 'mkdirp'
 import * as path from 'path'
+import { fileURLToPath } from 'url'
 
-import { promisify } from 'util'
-
-let mkdirpAsync = promisify(mkdirp)
+let mkdirpAsync = (dir: string) => fs.mkdir(dir, { recursive: true })
 
 export type PackageJson = {
   name?: string
@@ -28,7 +27,7 @@ export type PackageJson = {
   scripts?: { [name: string]: string }
 }
 
-let counter = process.env['JEST_WORKER_ID'] || '0'
+let counter = process.env['VITEST_POOL_ID'] || '0'
 
 let testDir = `${process.cwd()}/tmp/wsrun-test-${counter}`
 
@@ -38,11 +37,7 @@ export type ScaffoldOptions = {
 }
 
 async function realExists(path: string) {
-  try {
-    return fs.exists(path)
-  } catch (e) {
-    return false
-  }
+  return existsSync(path)
 }
 
 export async function withScaffold(opts: ScaffoldOptions, f: () => PromiseLike<void>) {
@@ -52,7 +47,7 @@ export async function withScaffold(opts: ScaffoldOptions, f: () => PromiseLike<v
     `${testDir}/package.json`,
     JSON.stringify(
       {
-        name: test,
+        name: 'test',
         license: 'MIT',
         workspaces: opts.workspaces || {
           packages: ['packages/*']
@@ -111,13 +106,14 @@ export function makePkg(name: string, dependencies: { [name: string]: string }, 
   }
 }
 
-let pkgPath = path.resolve(__dirname, '..')
-let binPath = require('../package.json').bin.wsrun
+let testsPath = path.dirname(fileURLToPath(import.meta.url))
+let pkgPath = path.resolve(testsPath, '..')
+let binPath = JSON.parse(readFileSync(path.resolve(pkgPath, 'package.json'), 'utf8')).bin.wsrun
 let wsrunPath = path.resolve(pkgPath, binPath)
 
 export async function wsrun(cmd: string | string[], env: { [key: string]: string } = {}) {
   if (typeof cmd === 'string') cmd = cmd.split(' ')
-  return cp.spawnSync(wsrunPath, ['--bin=' + require.resolve('./runner.sh')].concat(cmd), {
+  return cp.spawnSync(wsrunPath, ['--bin=' + path.resolve(testsPath, 'runner.sh')].concat(cmd), {
     cwd: testDir,
     env: { ...process.env, ...env }
   })

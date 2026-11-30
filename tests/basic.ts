@@ -1,5 +1,5 @@
-import 'jest'
-import { withScaffold, echo, wsrun, makePkg } from './test.util'
+import { describe, it, expect } from 'vitest'
+import { withScaffold, echo, wsrun, makePkg } from './test.util.js'
 import stripAnsi from 'strip-ansi'
 
 function strip(value: string): string
@@ -43,12 +43,14 @@ describe('basic', () => {
         let tst = await wsrun(`--parallel doecho ${wait}`)
         expect(tst.error).toBeFalsy()
         let output = await echo.getOutput()
-        expect(
-          output
-            .split('\n')
-            .sort()
-            .reverse()
-        ).toEqual([`p5 ${wait}`, `p4 ${wait}`, `p3 ${wait}`, `p2 ${wait}`, `p1 ${wait}`, ''])
+        expect(output.split('\n').sort().reverse()).toEqual([
+          `p5 ${wait}`,
+          `p4 ${wait}`,
+          `p3 ${wait}`,
+          `p2 ${wait}`,
+          `p1 ${wait}`,
+          ''
+        ])
       }
     )
   })
@@ -246,12 +248,18 @@ describe('basic', () => {
     await withScaffold(
       {
         packages: [
-          echo.makePkg({ name: '@x/p1', path: 'packages/p1', dependencies: {} }),
-          echo.makePkg({ name: '@x/p2', path: 'packages/p2', dependencies: { '@x/p1': '*' } })
+          {
+            ...makePkg('@x/p1', {}, 'echo p1 stdout; echo p1 stderr >&2'),
+            path: 'packages/p1'
+          },
+          {
+            ...makePkg('@x/p2', { '@x/p1': '*' }, 'echo p2 stdout; echo p2 stderr >&2'),
+            path: 'packages/p2'
+          }
         ]
       },
       async () => {
-        let tst = await wsrun('--serial doecho 0 Hello')
+        let tst = await wsrun('--serial dorun')
         expect(removePath(strip(tst.stdout.toString()))).toMatchSnapshot()
         expect(removePath(strip(tst.stderr.toString()))).toMatchSnapshot()
       }

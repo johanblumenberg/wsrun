@@ -1,4 +1,4 @@
-import { defer, Defer } from './utils'
+import { defer, Defer } from './utils.js'
 
 export interface IConsole {
   log(msg: string): void
@@ -109,7 +109,11 @@ export class DefaultConsole implements ConsoleFactory {
 export class PrefixedConsole implements IConsole {
   private static _last: PrefixedConsole | undefined
 
-  constructor(private _console: IConsole, private _name: string, private _prefix: string) {}
+  constructor(
+    private _console: IConsole,
+    private _name: string,
+    private _prefix: string
+  ) {}
 
   log(msg: string) {
     if (PrefixedConsole._last !== this) {

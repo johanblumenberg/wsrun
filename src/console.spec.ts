@@ -1,4 +1,5 @@
-import { SerializedConsole } from './console'
+import { beforeEach, describe, it } from 'vitest'
+import { SerializedConsole } from './console.js'
 import { mock, instance, verify } from 'ts-mockito'
 
 function nextTick() {

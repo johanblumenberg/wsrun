@@ -5,7 +5,9 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import * as glob from 'glob'
-import { flatMap } from 'lodash'
+import _ from 'lodash'
+
+const { flatMap } = _
 
 export type Dict<T> = { [key: string]: T }
 

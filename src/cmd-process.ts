@@ -1,11 +1,11 @@
 import { ChildProcess, spawn } from 'child_process'
 
-import originalSplit = require('split')
+import originalSplit from 'split'
 
-import { Result, ResultSpecialValues } from './enums'
-import { defer } from './utils'
+import { Result, ResultSpecialValues } from './enums.js'
+import { defer } from './utils.js'
 
-import { IConsole } from './console'
+import { IConsole } from './console.js'
 
 export interface CmdOptions {
   silent?: boolean
@@ -53,7 +53,11 @@ export class CmdProcess {
     return this.cmd.join(' ')
   }
 
-  constructor(public console: IConsole, private cmd: string[], private opts: CmdOptions) {
+  constructor(
+    public console: IConsole,
+    private cmd: string[],
+    private opts: CmdOptions
+  ) {
     this.opts = opts
 
     if (this.opts.doneCriteria) this.doneCriteria = new RegExp(this.opts.doneCriteria)

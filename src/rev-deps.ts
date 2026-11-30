@@ -1,4 +1,4 @@
-import { PkgJson } from './workspace'
+import { PkgJson } from './workspace.js'
 
 /**
  * For given list of packages, expand that list with all dependents on them

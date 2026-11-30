@@ -3,16 +3,20 @@
  */
 
 import * as fs from 'fs'
-import * as yargs from 'yargs'
-import * as _ from 'lodash'
+import yargs, { Argv } from 'yargs'
+import _ from 'lodash'
 import chalk from 'chalk'
 
-import { RunGraph } from './run-graph'
-import { listPkgs } from './workspace'
+import { RunGraph } from './run-graph.js'
+import { listPkgs } from './workspace.js'
 
-let yargsParser = yargs
+let yargsInstance = yargs()
+// terminalWidth() is undefined when stdout is not a TTY
+let terminalWidth = yargsInstance.terminalWidth()
+
+let yargsParser = yargsInstance
   .env('WSRUN')
-  .wrap(yargs.terminalWidth() - 1)
+  .wrap(terminalWidth ? terminalWidth - 1 : null)
   .updateStrings({
     'Options:': 'Other Options:'
   })
@@ -162,15 +166,16 @@ let yargsParser = yargs
     }
   })
 
-function parsePositionally(yargs: yargs.Argv, cmd: string[]) {
+function parsePositionally<T>(yargs: Argv<T>, cmd: string[]) {
   let newCmd = cmd.map((c, i) => (c.startsWith('-') ? c : c + ':' + i.toString()))
-  let positional = yargs.parse(newCmd)
-  if (!positional._.length) return yargs.parse(cmd)
+  let positional = yargs.parseSync(newCmd)
+  if (!positional._.length) return yargs.parseSync(cmd)
 
-  let position = Number(positional._[0].substr(positional._[0].lastIndexOf(':') + 1))
+  let first = String(positional._[0])
+  let position = Number(first.substr(first.lastIndexOf(':') + 1))
 
-  let result = yargs.parse(cmd.slice(0, position))
-  result._ = result._.concat(cmd.slice(position))
+  let result = yargs.parseSync(cmd.slice(0, position))
+  result._ = result._.concat(cmd.slice(position)) as typeof result._
   return result
 }
 
@@ -190,10 +195,10 @@ const exclude: string[] =
 
 const concurrency: number | null = typeof argv.concurrency === 'number' ? argv.concurrency : null
 
-const cmd = argv._
+const cmd = argv._.map(String)
 
 if (!cmd.length) {
-  yargs.showHelp()
+  yargsParser.showHelp()
   process.exit(1)
 }
 
@@ -227,17 +232,17 @@ let runner = new RunGraph(
     rewritePaths: argv.rewritePaths,
     mode: mode as any,
     recursive: argv.recursive,
-    doneCriteria: argv.doneCriteria,
+    doneCriteria: argv.doneCriteria as string | undefined,
     changedSince: argv.changedSince,
     revRecursive: argv.revRecursive,
     exclude,
     excludeMissing: argv.excludeMissing,
     showReport: argv.report,
-    if: argv.if || null,
+    if: (argv.if as string | undefined) || null,
     ifDependency: argv.ifDependency || false,
     workspacePath: process.cwd(),
     concurrency,
-    silent: argv.silent
+    silent: argv.silent ?? false
   },
   pkgPaths
 )
@@ -248,7 +253,7 @@ if (cycle.length > 0) {
   process.exit(1)
 }
 
-let runlist = argv.package || []
+let runlist = (argv.package || []).map(String)
 
 runner.run(cmd, runlist.length > 0 ? runlist : undefined).then(hadError => {
   if (hadError && argv.fastExit) {

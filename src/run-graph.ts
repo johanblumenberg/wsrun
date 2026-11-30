@@ -1,26 +1,30 @@
 import chalk from 'chalk'
+import throat from 'throat'
 
-import { PkgJson, Dict } from './workspace'
-import { ResultSpecialValues, Result, ProcResolution } from './enums'
-import { uniq, intersection } from 'lodash'
-import { CmdProcess } from './cmd-process'
+import { PkgJson, Dict } from './workspace.js'
+import { ResultSpecialValues, Result, ProcResolution } from './enums.js'
+import _ from 'lodash'
+import { CmdProcess } from './cmd-process.js'
 import { minimatch } from 'minimatch'
-import { fixPaths } from './fix-paths'
+import { fixPaths } from './fix-paths.js'
 import {
   ConsoleFactory,
   SerializedConsole,
   DefaultConsole,
   IConsole,
   PrefixedConsole
-} from './console'
+} from './console.js'
 import { getChangedFilesForRoots } from 'jest-changed-files'
-import { filterChangedPackages } from './filter-changed-packages'
-import { expandRevDeps } from './rev-deps'
+import { filterChangedPackages } from './filter-changed-packages.js'
+import { expandRevDeps } from './rev-deps.js'
 
 type PromiseFn<T> = () => Promise<T>
 type PromiseFnRunner = <T>(f: PromiseFn<T>) => Promise<T>
 
-let mkThroat = require('throat')(Promise) as (limit: number) => PromiseFnRunner
+const { uniq, intersection } = _
+
+// throat is CommonJS; its typings only expose the function through `.default`
+let mkThroat = (limit: number): PromiseFnRunner => throat.default(limit)
 
 let passThrough: PromiseFnRunner = f => f()
 
@@ -39,7 +43,7 @@ export interface GraphOptions {
   exclude: string[]
   excludeMissing: boolean
   showReport: boolean
-  if: string
+  if: string | null
   ifDependency: boolean
   concurrency: number | null
   silent: boolean

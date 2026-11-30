@@ -1,5 +1,5 @@
-import 'jest'
-import { fixPaths } from './fix-paths'
+import { describe, it, expect } from 'vitest'
+import { fixPaths } from './fix-paths.js'
 import chalk from 'chalk'
 
 describe('fix paths', () => {

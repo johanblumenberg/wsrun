@@ -1,4 +1,4 @@
-import { Dict } from './workspace'
+import { Dict } from './workspace.js'
 import * as path from 'path'
 
 /**

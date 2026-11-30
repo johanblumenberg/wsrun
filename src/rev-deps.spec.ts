@@ -1,4 +1,5 @@
-import { expandRevDeps } from './rev-deps'
+import { describe, it, expect } from 'vitest'
+import { expandRevDeps } from './rev-deps.js'
 
 describe('expandRevDeps', () => {
   it('should return empty array when no packages are supplied', async () => {
